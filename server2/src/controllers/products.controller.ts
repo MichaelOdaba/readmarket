@@ -21,7 +21,15 @@ import { AuthenticatedUser } from "../types/user.types.js";
 //add product
 export const uploadProduct = async (req: AuthenticatedUser, res: Response) => {
   try {
-    const { name, description, price, coverImageUrl, fileUrl, more_details, collectionId } = req.body;
+    const {
+      name,
+      description,
+      price,
+      coverImageUrl,
+      fileUrl,
+      more_details,
+      collectionId,
+    } = req.body;
     const firebaseUid = req.user?.uid;
 
     if (!firebaseUid) {
@@ -30,32 +38,44 @@ export const uploadProduct = async (req: AuthenticatedUser, res: Response) => {
 
     const seller = await UserModel.findOne({ firebaseUid });
     if (!seller) {
-      return res.status(404).json({ success: false, message: "User not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
     }
 
-      //check if all fields are provided
+    //check if all fields are provided
     if (!name || !description || price === undefined || !coverImageUrl) {
-      return res.status(400).json({ success: false, message: "All fields are required" });
+      return res
+        .status(400)
+        .json({ success: false, message: "All fields are required" });
     }
     //if the collectionId is not provided, return an error
     if (!collectionId) {
-      return res.status(400).json({ success: false, message: "Collection ID is required" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Collection ID is required" });
     }
     //check if the collection exists
     const collection = await CollectionModel.findById(collectionId);
     if (!collection) {
-      return res.status(404).json({ success: false, message: "Collection not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Collection not found" });
     }
     //file URL is required
     if (!fileUrl) {
-      return res.status(400).json({ success: false, message: "File URL is required" });
+      return res
+        .status(400)
+        .json({ success: false, message: "File URL is required" });
     }
     //check if price is a valid number or less than 0
     if (isNaN(price) || price < 0) {
-      return res.status(400).json({ success: false, message: "Price must be a valid number and greater than or equal to 0" });
+      return res.status(400).json({
+        success: false,
+        message: "Price must be a valid number and greater than or equal to 0",
+      });
     }
 
-  
     const productData = {
       seller: seller._id,
       name,
@@ -81,33 +101,59 @@ export const uploadProduct = async (req: AuthenticatedUser, res: Response) => {
     };
 
     //if the product is created successfully, return the product
-    
-    res.status(201).json({ message: "Product created successfully", success: true, data: newProduct });
-  }catch (error) {
+
+    res.status(201).json({
+      message: "Product created successfully",
+      success: true,
+      data: newProduct,
+    });
+  } catch (error) {
     res.status(500).json({ message: "Server error" });
     console.error(error);
-  }}
-
-  //get all products
-  export const getAllProducts = async (req: Request, res: Response) => {
-    try{
-      const products = await ProductModel.find().sort({ createdAt: -1 }).populate("seller", "firstName lastName avatar email").populate("collectionId", "name");
-      res.status(200).json({ message: "Products retrieved successfully", success: true, data: products, count: products.length });
-    }catch (error) {
-      res.status(500).json({ message: "Server error" });
-    }
   }
-  export const getProductById = async (req: Request, res: Response) => {
-    try {
-      const { id } = req.params;
-      const product = await ProductModel.findById(id).populate("seller", "firstName lastName avatar email").populate("collectionId", "name");
-      if (!product) {
-        return res.status(404).json({ message: "Product not found" });
-      }
-      res.status(200).json({ message: "Product retrieved successfully", success: true, data: product });
-    } catch (error) {
-      res.status(500).json({ message: "Server error" });
-    }
-  }
+};
 
-  
+//get all products
+export const getAllProducts = async (req: Request, res: Response) => {
+  try {
+    const searchTerm = req.query.search;
+    let queryObject = {};
+
+    if (searchTerm) {
+      queryObject = {
+        name: { $regex: searchTerm, $options: "i" },
+      };
+    }
+
+    const products = await ProductModel.find(queryObject)
+      .sort({ createdAt: -1 })
+      .populate("seller", "firstName lastName avatar email")
+      .populate("collectionId", "name");
+    res.status(200).json({
+      message: "Products retrieved successfully",
+      success: true,
+      data: products,
+      count: products.length,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+export const getProductById = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const product = await ProductModel.findById(id)
+      .populate("seller", "firstName lastName avatar email")
+      .populate("collectionId", "name");
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+    res.status(200).json({
+      message: "Product retrieved successfully",
+      success: true,
+      data: product,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+};

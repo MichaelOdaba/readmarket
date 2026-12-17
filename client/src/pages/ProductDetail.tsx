@@ -59,7 +59,6 @@ const ProductDetail = () => {
 
         if (response.data.success) {
           setProduct(response.data.data);
-          console.log("Product data:", response.data.data);
           setError(null);
         } else {
           setError("Product not found");

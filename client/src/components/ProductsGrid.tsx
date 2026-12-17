@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { ShoppingCart, User, Loader } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { ShoppingCart, Loader, ImageIcon } from "lucide-react";
 import customAxios from "../utils/customAxios";
 import summaryApi from "../services/SummaryAPI";
 import { toast } from "sonner";
+import { useProductNavigation } from "../hooks/HandleCardClick";
 
 interface Product {
   _id: string;
@@ -119,7 +119,7 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({ limit }) => {
         </h5>
       </div>
       {/* Grid Container */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
         {products.map((product) => (
           <ProductCard key={product._id} product={product} />
         ))}
@@ -133,106 +133,92 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({ limit }) => {
  * Displays product information in a card format
  */
 const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
-  const navigate = useNavigate();
-  const [isHovered, setIsHovered] = useState(false);
+  const { handleCardClick } = useProductNavigation();
 
-  const handleCardClick = () => {
-    navigate(`/app/product/${product._id}`);
-  };
-
-  const handleAddToCart = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleAddToCart = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
     toast.success("Added to cart!");
-    // TODO: Implement add to cart functionality
   };
 
   return (
-    <div
-      onClick={handleCardClick}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className="bg-surface rounded-lg shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group"
+    <article
+      role="button"
+      tabIndex={0}
+      onClick={() => handleCardClick(product._id)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          handleCardClick(product._id);
+        }
+      }}
+      className="group cursor-pointer overflow-hidden rounded-2xl border border-neutral-200/80 bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
-      {/* Image Container */}
-      <div className="relative w-full overflow-hidden bg-neutral-100 h-30 md:h-35 p-2 md:p-4 flex flex-col gap-2 md:gap-3">
-        {product.coverImageUrl && (
+      <div className="relative aspect-[16/10] overflow-hidden bg-neutral-100">
+        {product.coverImageUrl ? (
           <img
             src={product.coverImageUrl}
             alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
-        )}
-
-        {/* Overlay Actions - Visible on Hover */}
-        {isHovered && (
-          <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center gap-3">
-            <button
-              onClick={handleAddToCart}
-              className="bg-accent text-white p-3 rounded-full hover:bg-opacity-90 transition transform hover:scale-110"
-              title="Add to cart"
-            >
-              <ShoppingCart size={20} />
-            </button>
-            <button
-              onClick={() => navigate(`/product/${product._id}`)}
-              className="bg-primary text-white px-6 py-2 rounded-full hover:bg-opacity-90 transition text-sm font-semibold"
-            >
-              View Details
-            </button>
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-secondary">
+            <ImageIcon size={32} />
           </div>
         )}
+
+        <span className="absolute left-3 top-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-surface/95 px-2.5 py-1 text-[11px] font-semibold text-primary shadow-sm backdrop-blur">
+          {product.collectionId?.name || "Uncategorized"}
+        </span>
+
+        <div className="absolute inset-0 flex items-center justify-center gap-2 bg-primary/55 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary shadow-lg transition-transform hover:scale-105"
+            title="Add to cart"
+            aria-label={`Add ${product.name} to cart`}
+          >
+            <ShoppingCart size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              handleCardClick(product._id);
+            }}
+            className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white shadow-lg transition-transform hover:scale-105"
+          >
+            View Details
+          </button>
+        </div>
       </div>
 
-      {/* Content Container */}
-      <div className="p-4 flex flex-col gap-3">
-        {/* Product Name */}
-        <div>
-          <p className="text-xs md:text-sm font-semibold text-secondary mb-1">
-            {product.collectionId ? product.collectionId.name : "Uncategorized"}
-          </p>
-          <h3 className="text-sm md:text-base font-bold text-primary line-clamp-2 group-hover:text-secondary transition">
-            {product.name}
-          </h3>
-        </div>
+      <div className="flex flex-col gap-2 p-3 md:p-4">
+        <h3 className="line-clamp-1 text-sm font-bold leading-snug text-primary transition-colors group-hover:text-secondary md:text-base">
+          {product.name}
+        </h3>
 
-        {/* Description */}
-        <p className="hidden md:block text-sm text-secondary line-clamp-2">
-          {product.description}
-        </p>
-
-        {/* Seller Info */}
-        <div className="flex items-center gap-2 pt-2 border-t border-neutral-200">
-          <div className="w-6 h-6 bg-neutral-300 rounded-full flex items-center justify-center">
-            <User size={14} className="text-neutral-600" />
-          </div>
-          <div className="flex-1">
-            <p className="text-xs text-secondary">
-              {product.seller.firstName} {product.seller.lastName}
-            </p>
-          </div>
-        </div>
-
-        {/* Price and Action */}
-        <div className="flex items-center justify-between pt-2 border-t border-neutral-200">
+        <div className="flex items-end justify-between border-t border-neutral-200 pt-2">
           <div>
-            <p className="text-xs text-secondary">Starting at</p>
+            <p className="text-[11px] text-secondary">Starting at</p>
             <p className="text-lg font-bold text-primary">
-              {/* if price is 0 set to "FREE" */}
               {product.price === 0
                 ? "FREE"
                 : `₦${Number(product.price).toFixed(2)}`}
             </p>
           </div>
           <button
+            type="button"
             onClick={handleAddToCart}
-            className="hidden lg:flex bg-accent text-white p-2 rounded-lg hover:bg-opacity-90 transition"
+            className="hidden h-9 w-9 items-center justify-center rounded-full bg-accent text-white shadow-sm transition hover:scale-105 lg:flex"
             title="Add to cart"
+            aria-label={`Add ${product.name} to cart`}
           >
-            <ShoppingCart size={18} />
+            <ShoppingCart size={16} />
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 
