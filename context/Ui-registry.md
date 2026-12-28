@@ -39,6 +39,7 @@ When completing a component task, update this file in the same change set. Do no
 | `CollectionGrid` | `client/src/components/CollectionGrid.tsx` | Collection listing/grid presentation. |
 | `CollectionFilter` | `client/src/components/CollectionFilter.tsx` | Collection filtering controls. |
 | `Search` | `client/src/components/Search.tsx` | Search interface used by the app; verify call sites when changing it. |
+| `SeasonalLogo` | `client/src/components/SeasonalLogo.tsx` | Shared ReadMarket logo; decorates it with a Christmas hat from December 1 through January 6. Used in the header, footer, and landing page. |
 | `Footer` | `client/src/components/Footer.tsx` | Shared footer content. |
 | `StarField` | `client/src/components/StarField.tsx` | Decorative star-field visual; keep decorative output out of the accessibility tree. |
 

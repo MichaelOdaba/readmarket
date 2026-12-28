@@ -7,7 +7,7 @@ import {
   
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import logo from "../assets/read_market_logo_transparent.png";
+import SeasonalLogo from "./SeasonalLogo";
 
 const Footer = () => {
   const navigate = useNavigate();
@@ -32,7 +32,7 @@ const Footer = () => {
           {/* Brand Section */}
           <div className="col-span-2 md:col-span-1">
             <div className="flex gap-2 items-center mb-4">
-              <img src={logo} alt="Read Market Logo" className="h-10 w-auto" />
+              <SeasonalLogo className="h-10 w-auto" />
             </div>
             <p className="text-sm text-neutral-600 leading-relaxed">
               Your premier platform for discovering and sharing educational

@@ -10,8 +10,8 @@ import {
 } from "lucide-react";
 import customAxios from "../utils/customAxios";
 import summaryApi from "../services/SummaryAPI";
-import logo from "../assets/read_market_logo_transparent.png";
 import Starfield from "../components/StarField";
+import SeasonalLogo from "../components/SeasonalLogo";
 
 interface Product {
   _id: string;
@@ -84,7 +84,7 @@ const LandingPage = () => {
         <div className="container mx-auto flex items-center justify-between px-5 py-4 md:px-8">
           <Link to="/app" className="flex items-center gap-2.5 text-primary">
             <div className="flex h-9 w-9 items-center justify-center rounded-full">
-              <img src={logo} alt="logo" />
+              <SeasonalLogo className="h-9 w-9 object-contain" />
             </div>
             <span className="text-sm font-black tracking-[0.12em]">
               READ <span className="text-secondary">MARKET</span>

@@ -15,10 +15,10 @@ import { useState, useEffect } from "react";
 import UserMenu from "./UserMenu";
 import UserMenuMobile from "./UserMenuMobile";
 import NotificationsDropdown from "./NotificationsDropdown";
+import SeasonalLogo from "./SeasonalLogo";
 import customAxios from "../utils/customAxios";
 import summaryApi from "../services/SummaryAPI";
 import { useTheme } from "../hooks/useTheme";
-import logo from "../assets/read_market_logo_transparent.png"
 
 const Header = () => {
   const navigate = useNavigate();
@@ -73,7 +73,7 @@ const Header = () => {
                 navigate("/app");
               }}
             >
-             <img src={logo} alt="Read Market Logo" className="h-10 w-auto" />
+             <SeasonalLogo className="h-10 w-auto" />
             </div>
             <Search compact />
             <div className="flex items-center gap-2 text-primary">
@@ -113,7 +113,7 @@ const Header = () => {
                 navigate("/app");
               }}
             >
-              <img src={logo} alt="Read Market Logo" className="h-10 w-auto" />
+              <SeasonalLogo className="h-10 w-auto" />
             </div>
             <div className="flex items-center gap-4">
             </div>
