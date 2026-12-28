@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from "express";
 import admin from "firebase-admin";
 import { AuthenticatedUser } from "../types/user.types.js";
-import { log } from "console";
+
+const SESSION_MAX_AGE_SECONDS = 3 * 24 * 60 * 60;
 
 export async function verifyFirebaseToken(
   req: Request,
@@ -15,6 +16,19 @@ export async function verifyFirebaseToken(
   const idToken = authHeader.split(" ")[1];
   try {
     const decoded = await admin.auth().verifyIdToken(idToken);
+    const authTime =
+      typeof decoded.auth_time === "number" ? decoded.auth_time : null;
+
+    if (
+      authTime === null ||
+      Date.now() / 1000 - authTime > SESSION_MAX_AGE_SECONDS
+    ) {
+      return res.status(401).json({
+        code: "SESSION_EXPIRED",
+        error: "Session expired",
+      });
+    }
+
     // log("Decoded token:", decoded); // Log the decoded token for debugging
     // // attach as needed
     (req as AuthenticatedUser).user = decoded;

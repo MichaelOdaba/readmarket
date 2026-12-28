@@ -11,6 +11,7 @@ import {
 import customAxios from "../utils/customAxios";
 import summaryApi from "../services/SummaryAPI";
 import logo from "../assets/read_market_logo_transparent.png";
+import Starfield from "../components/StarField";
 
 interface Product {
   _id: string;
@@ -117,156 +118,162 @@ const LandingPage = () => {
       </header>
 
       <main>
-        <section className="landing-hero-layout container mx-auto px-5 py-10 md:px-8 md:py-14">
-          <div className="mx-auto max-w-xl lg:mx-0">
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-secondary/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-secondary">
-              <Sparkles size={14} />A tiny discovery game
-            </p>
-            <h1 className="text-4xl font-black leading-[1.05] tracking-tight text-primary sm:text-5xl">
-              Your next good find is
-              <span className="block font-serif font-medium italic text-secondary">
-                one card away.
-              </span>
-            </h1>
-            <p className="mt-4 max-w-lg text-base leading-7 text-muted">
-              Pick a card. See what turns up. You might find something you
-              didn’t know you were looking for.
-            </p>
-            <Link
-              to="/app/search"
-              className="mt-6 inline-flex items-center gap-2 font-bold text-primary transition hover:text-secondary"
-            >
-              Or search the whole market <ArrowRight size={17} />
-            </Link>
-          </div>
-
-          <div className="mx-auto w-full max-w-md rounded-3xl border border-primary/10 bg-surface p-5 shadow-[0_16px_45px_rgba(16,58,63,0.10)] sm:p-7">
-            <div className="mb-5 flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-secondary">
-                  The mystery shelf
-                </p>
-                <h2 className="mt-1 text-xl font-black text-primary">
-                  {selectedProduct ? "Your surprise pick" : "Choose a card"}
-                </h2>
-              </div>
-              <span className="rounded-full bg-neutral px-3 py-1 text-xs font-semibold text-muted">
-                {selectedProduct ? "Revealed!" : "1 pick"}
-              </span>
+        <div className="relative isolate overflow-hidden">
+          <Starfield />
+          <section className="landing-hero-layout container mx-auto px-5 py-10 md:px-8 md:py-14">
+            <div className="mx-auto max-w-xl lg:mx-0">
+              <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-secondary/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-secondary">
+                <Sparkles size={14} />A tiny discovery game
+              </p>
+              <h1 className="text-4xl font-black leading-[1.05] tracking-tight text-primary sm:text-5xl">
+                Your next good find is
+                <span className="block font-serif font-medium italic text-secondary">
+                  one card away.
+                </span>
+              </h1>
+              <p className="mt-4 max-w-lg text-base leading-7 text-muted">
+                Pick a card. See what turns up. You might find something you
+                didn’t know you were looking for.
+              </p>
+              <Link
+                to="/app/search"
+                className="mt-6 inline-flex items-center gap-2 font-bold text-primary transition hover:text-secondary"
+              >
+                Or search the whole market <ArrowRight size={17} />
+              </Link>
             </div>
 
-            {isLoading ? (
-              <div className="landing-mystery-grid" aria-label="Loading cards">
-                {[0, 1, 2].map((card) => (
-                  <div
-                    key={card}
-                    className="landing-mystery-card animate-pulse rounded-2xl bg-neutral"
-                  />
-                ))}
+            <div className="mx-auto w-full max-w-md rounded-3xl border border-primary/10 bg-surface p-5 shadow-[0_16px_45px_rgba(16,58,63,0.10)] sm:p-7">
+              <div className="mb-5 flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-secondary">
+                    The mystery shelf
+                  </p>
+                  <h2 className="mt-1 text-xl font-black text-primary">
+                    {selectedProduct ? "Your surprise pick" : "Choose a card"}
+                  </h2>
+                </div>
+                <span className="rounded-full bg-neutral px-3 py-1 text-xs font-semibold text-muted">
+                  {selectedProduct ? "Revealed!" : "1 pick"}
+                </span>
               </div>
-            ) : gamePicks.length > 0 ? (
-              selectedProduct ? (
-                <Link
-                  to={`/app/product/${selectedProduct._id}`}
-                  className="landing-revealed-card group relative block overflow-hidden rounded-2xl border border-secondary shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
-                >
-                  {selectedProduct.coverImageUrl ? (
-                    <img
-                      src={selectedProduct.coverImageUrl}
-                      alt={selectedProduct.name}
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="absolute inset-0 flex items-center justify-center bg-neutral text-secondary">
-                      <ImageIcon size={34} />
-                    </div>
-                  )}
-                  <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3 pt-10 text-white">
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-bold">
-                        {selectedProduct.name}
-                      </span>
-                      <span className="mt-0.5 block text-xs text-white/80">
-                        {formatPrice(selectedProduct.price)}
-                      </span>
-                    </span>
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-primary transition group-hover:bg-secondary">
-                      View <ArrowRight size={13} />
-                    </span>
-                  </span>
-                </Link>
-              ) : (
+
+              {isLoading ? (
                 <div
                   className="landing-mystery-grid"
-                  style={{
-                    gridTemplateColumns: `repeat(${gamePicks.length}, minmax(0, 1fr))`,
-                    maxWidth: gamePicks.length < 3 ? "20rem" : undefined,
-                    marginInline: "auto",
-                  }}
+                  aria-label="Loading cards"
                 >
-                  {gamePicks.map((product, index) => (
-                    <button
-                      key={`${product._id}-${index}`}
-                      type="button"
-                      onClick={() => setPickedIndex(index)}
-                      aria-label={`Pick mystery card ${index + 1}`}
-                      className="landing-mystery-card group relative overflow-hidden rounded-2xl border border-primary/10 text-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
-                    >
-                      <span
-                        className="absolute inset-0 flex flex-col items-center justify-center gap-2"
-                        style={{
-                          background:
-                            "radial-gradient(circle at top right, rgba(46,192,197,0.55), transparent 55%), linear-gradient(145deg, #103a3f, #164c52)",
-                        }}
-                      >
-                        <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-white/10 transition group-hover:rotate-12 group-hover:scale-110">
-                          <BookOpen size={19} />
-                        </span>
-                        <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/75">
-                          Pick {index + 1}
-                        </span>
-                      </span>
-                    </button>
+                  {[0, 1, 2].map((card) => (
+                    <div
+                      key={card}
+                      className="landing-mystery-card animate-pulse rounded-2xl bg-neutral"
+                    />
                   ))}
                 </div>
-              )
-            ) : (
-              <div className="rounded-2xl border border-dashed border-primary/20 bg-neutral/50 px-5 py-8 text-center">
-                <BookOpen className="mx-auto text-secondary" size={28} />
-                <p className="mt-3 text-sm font-semibold text-primary">
-                  {loadError
-                    ? "The cards couldn’t load just now."
-                    : "No products on the shelf yet."}
-                </p>
-                <Link
-                  to="/app/search"
-                  className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-secondary hover:underline"
-                >
-                  Browse marketplace <ArrowRight size={14} />
-                </Link>
-              </div>
-            )}
-
-            {!isLoading && gamePicks.length > 0 && (
-              <div className="mt-4 flex min-h-10 items-center justify-between gap-3">
-                <p className="text-xs text-muted">
-                  {selectedProduct
-                    ? "Want another surprise?"
-                    : "No peeking. Pick the one that calls to you."}
-                </p>
-                {selectedProduct && (
-                  <button
-                    type="button"
-                    onClick={playAgain}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold text-primary transition hover:bg-neutral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+              ) : gamePicks.length > 0 ? (
+                selectedProduct ? (
+                  <Link
+                    to={`/app/product/${selectedProduct._id}`}
+                    className="landing-revealed-card group relative block overflow-hidden rounded-2xl border border-secondary shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                   >
-                    <RotateCcw size={13} /> Play again
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        </section>
+                    {selectedProduct.coverImageUrl ? (
+                      <img
+                        src={selectedProduct.coverImageUrl}
+                        alt={selectedProduct.name}
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="absolute inset-0 flex items-center justify-center bg-neutral text-secondary">
+                        <ImageIcon size={34} />
+                      </div>
+                    )}
+                    <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3 pt-10 text-white">
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-bold">
+                          {selectedProduct.name}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-white/80">
+                          {formatPrice(selectedProduct.price)}
+                        </span>
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-primary transition group-hover:bg-secondary">
+                        View <ArrowRight size={13} />
+                      </span>
+                    </span>
+                  </Link>
+                ) : (
+                  <div
+                    className="landing-mystery-grid"
+                    style={{
+                      gridTemplateColumns: `repeat(${gamePicks.length}, minmax(0, 1fr))`,
+                      maxWidth: gamePicks.length < 3 ? "20rem" : undefined,
+                      marginInline: "auto",
+                    }}
+                  >
+                    {gamePicks.map((product, index) => (
+                      <button
+                        key={`${product._id}-${index}`}
+                        type="button"
+                        onClick={() => setPickedIndex(index)}
+                        aria-label={`Pick mystery card ${index + 1}`}
+                        className="landing-mystery-card group relative overflow-hidden rounded-2xl border border-primary/10 text-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                      >
+                        <span
+                          className="absolute inset-0 flex flex-col items-center justify-center gap-2"
+                          style={{
+                            background:
+                              "radial-gradient(circle at top right, rgba(46,192,197,0.55), transparent 55%), linear-gradient(145deg, #103a3f, #164c52)",
+                          }}
+                        >
+                          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-white/10 transition group-hover:rotate-12 group-hover:scale-110">
+                            <BookOpen size={19} />
+                          </span>
+                          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/75">
+                            Pick {index + 1}
+                          </span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )
+              ) : (
+                <div className="rounded-2xl border border-dashed border-primary/20 bg-neutral/50 px-5 py-8 text-center">
+                  <BookOpen className="mx-auto text-secondary" size={28} />
+                  <p className="mt-3 text-sm font-semibold text-primary">
+                    {loadError
+                      ? "The cards couldn’t load just now."
+                      : "No products on the shelf yet."}
+                  </p>
+                  <Link
+                    to="/app/search"
+                    className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-secondary hover:underline"
+                  >
+                    Browse marketplace <ArrowRight size={14} />
+                  </Link>
+                </div>
+              )}
+
+              {!isLoading && gamePicks.length > 0 && (
+                <div className="mt-4 flex min-h-10 items-center justify-between gap-3">
+                  <p className="text-xs text-muted">
+                    {selectedProduct
+                      ? "Want another surprise?"
+                      : "No peeking. Pick the one that calls to you."}
+                  </p>
+                  {selectedProduct && (
+                    <button
+                      type="button"
+                      onClick={playAgain}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold text-primary transition hover:bg-neutral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                    >
+                      <RotateCcw size={13} /> Play again
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
 
         <section className="border-y border-primary/10 bg-surface/60 py-9 sm:py-11">
           <div className="container mx-auto px-5 md:px-8">

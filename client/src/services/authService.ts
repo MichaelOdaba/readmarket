@@ -7,7 +7,23 @@ import {
   signOut,
 } from "firebase/auth";
 import type { UserCredential } from "firebase/auth";
+import type { User } from "firebase/auth";
 import { auth, googleAuthProvider } from "../config/firebase";
+
+export const SESSION_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
+
+export async function getSessionExpiresAt(user: User): Promise<number | null> {
+  const tokenResult = await user.getIdTokenResult();
+  const authTime = Number(tokenResult.claims.auth_time);
+
+  if (!Number.isFinite(authTime)) return null;
+  return authTime * 1000 + SESSION_MAX_AGE_MS;
+}
+
+export async function isSessionExpired(user: User): Promise<boolean> {
+  const expiresAt = await getSessionExpiresAt(user);
+  return expiresAt === null || Date.now() >= expiresAt;
+}
 
 export async function signUp(email: string, password: string) {
   const cred: UserCredential = await createUserWithEmailAndPassword(
